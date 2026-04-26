@@ -67,7 +67,7 @@ export class RegressionService {
     return {
       type: RegressionType.EXPONENTIAL,
       equation: `y = ${a.toFixed(4)} * 10^(${b.toFixed(4)}x)`,
-      r2: this.stats.calculateR2(data, predictions),
+      r2: linearResult.r2,
       mse: this.stats.calculateMSE(data, predictions),
       coefficients: { a, b },
       predictions,

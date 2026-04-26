@@ -151,12 +151,16 @@ export class ReportService {
       p.push(this.createParagraph(`Ecuación: ${resL.equation}`, true));
       
       const metricsL = this.stats.getMetricsSteps(dataPoints, resL.predictions);
-      p.push(this.createHeading('Errores (R, R², MSE)', HeadingLevel.HEADING_3));
-      p.push(this.createParagraph(`SSres = Σ(y - ŷ)² = ${metricsL.ssRes.toFixed(4)}`));
-      p.push(this.createParagraph(`SStot = Σ(y - Ȳ)² = ${metricsL.ssTot.toFixed(4)}`));
-      p.push(this.createParagraph(`R² = 1 - (SSres / SStot) = 1 - (${metricsL.ssRes.toFixed(4)} / ${metricsL.ssTot.toFixed(4)}) = ${metricsL.r2.toFixed(4)}`));
-      p.push(this.createParagraph(`R = √R² = ${metricsL.r.toFixed(4)}`));
-      p.push(this.createParagraph(`MSE = SSres / n = ${metricsL.ssRes.toFixed(4)} / ${metricsL.n} = ${metricsL.mse.toFixed(4)}`));
+      const pearsonL = this.stats.calculatePearson(stepsLinear);
+      p.push(this.createHeading('Errores (Pearson r, R², Syx)', HeadingLevel.HEADING_3));
+      const numSxy = stepsLinear.sumY2 - a * stepsLinear.sumY - b * stepsLinear.sumXY;
+      const syxL = stepsLinear.n > 2 ? Math.sqrt(Math.max(0, numSxy / (stepsLinear.n - 2))) : 0;
+      p.push(this.createParagraph(`Sxy = √[(ΣY² - aΣY - bΣXY) / (n - 2)] = √[(${stepsLinear.sumY2.toFixed(4)} - (${a.toFixed(4)}) * ${stepsLinear.sumY.toFixed(4)} - (${b.toFixed(4)}) * ${stepsLinear.sumXY.toFixed(4)}) / (${stepsLinear.n} - 2)] = ${syxL.toFixed(4)}`));
+      
+      p.push(this.createParagraph(`r = (nΣXY - ΣXΣY) / √([nΣX² - (ΣX)²][nΣY² - (ΣY)²])`));
+      p.push(this.createParagraph(`r = (${stepsLinear.n} * ${stepsLinear.sumXY.toFixed(4)} - ${stepsLinear.sumX.toFixed(4)} * ${stepsLinear.sumY.toFixed(4)}) / √([${stepsLinear.n} * ${stepsLinear.sumX2.toFixed(4)} - (${stepsLinear.sumX.toFixed(4)})²][${stepsLinear.n} * ${stepsLinear.sumY2.toFixed(4)} - (${stepsLinear.sumY.toFixed(4)})²]) = ${pearsonL.r.toFixed(4)}`));
+      
+      p.push(this.createParagraph(`R² = r² = (${pearsonL.r.toFixed(4)})² = ${pearsonL.r2.toFixed(4)}`));
     }
 
     const expData = dataPoints.map(p => ({ x: p.x, y: p.y > 0 ? Math.log10(p.y) : 0 }));
@@ -182,12 +186,17 @@ export class ReportService {
         p.push(this.createParagraph(`Ecuación: ${resE.equation}`, true));
         
         const metricsE = this.stats.getMetricsSteps(dataPoints, resE.predictions);
-        p.push(this.createHeading('Errores (R, R², MSE)', HeadingLevel.HEADING_3));
-        p.push(this.createParagraph(`SSres = Σ(y - ŷ)² = ${metricsE.ssRes.toFixed(4)}`));
-        p.push(this.createParagraph(`SStot = Σ(y - Ȳ)² = ${metricsE.ssTot.toFixed(4)}`));
-        p.push(this.createParagraph(`R² = 1 - (SSres / SStot) = 1 - (${metricsE.ssRes.toFixed(4)} / ${metricsE.ssTot.toFixed(4)}) = ${metricsE.r2.toFixed(4)}`));
-        p.push(this.createParagraph(`R = √R² = ${metricsE.r.toFixed(4)}`));
-        p.push(this.createParagraph(`MSE = SSres / n = ${metricsE.ssRes.toFixed(4)} / ${metricsE.n} = ${metricsE.mse.toFixed(4)}`));
+        const pearsonE = this.stats.calculatePearson(stepsExp);
+        p.push(this.createHeading('Errores (Pearson r, R², Syx)', HeadingLevel.HEADING_3));
+        const interceptE = Math.log10(a);
+        const numSxy = stepsExp.sumY2 - interceptE * stepsExp.sumY - b * stepsExp.sumXY;
+        const syxE = stepsExp.n > 2 ? Math.sqrt(Math.max(0, numSxy / (stepsExp.n - 2))) : 0;
+        p.push(this.createParagraph(`Sxy = √[(Σ(Y')² - log(a)ΣY' - bΣX'Y') / (n - 2)] = √[(${stepsExp.sumY2.toFixed(4)} - (${interceptE.toFixed(4)}) * ${stepsExp.sumY.toFixed(4)} - (${b.toFixed(4)}) * ${stepsExp.sumXY.toFixed(4)}) / (${stepsExp.n} - 2)] = ${syxE.toFixed(4)}`));
+        
+        p.push(this.createParagraph(`r = (nΣX'Y' - ΣX'ΣY') / √([nΣ(X')² - (ΣX')²][nΣ(Y')² - (ΣY')²])`));
+        p.push(this.createParagraph(`r = (${stepsExp.n} * ${stepsExp.sumXY.toFixed(4)} - ${stepsExp.sumX.toFixed(4)} * ${stepsExp.sumY.toFixed(4)}) / √([${stepsExp.n} * ${stepsExp.sumX2.toFixed(4)} - (${stepsExp.sumX.toFixed(4)})²][${stepsExp.n} * ${stepsExp.sumY2.toFixed(4)} - (${stepsExp.sumY.toFixed(4)})²]) = ${pearsonE.r.toFixed(4)}`));
+        
+        p.push(this.createParagraph(`R² = r² = (${pearsonE.r.toFixed(4)})² = ${pearsonE.r2.toFixed(4)}`));
       }
     }
 
@@ -215,11 +224,16 @@ export class ReportService {
         
         const metricsP = this.stats.getMetricsSteps(dataPoints, resP.predictions);
         const pearsonP = this.stats.calculatePearson(stepsPot);
-        p.push(this.createHeading('Errores (Pearson r, R², MSE)', HeadingLevel.HEADING_3));
+        p.push(this.createHeading('Errores (Pearson r, R², Syx)', HeadingLevel.HEADING_3));
+        const interceptP = Math.log10(a);
+        const numSxy = stepsPot.sumY2 - interceptP * stepsPot.sumY - b * stepsPot.sumXY;
+        const syxP = stepsPot.n > 2 ? Math.sqrt(Math.max(0, numSxy / (stepsPot.n - 2))) : 0;
+        p.push(this.createParagraph(`Sxy = √[(Σ(Y')² - log(a)ΣY' - bΣX'Y') / (n - 2)] = √[(${stepsPot.sumY2.toFixed(4)} - (${interceptP.toFixed(4)}) * ${stepsPot.sumY.toFixed(4)} - (${b.toFixed(4)}) * ${stepsPot.sumXY.toFixed(4)}) / (${stepsPot.n} - 2)] = ${syxP.toFixed(4)}`));
+        
         p.push(this.createParagraph(`r = (nΣX'Y' - ΣX'ΣY') / √([nΣ(X')² - (ΣX')²][nΣ(Y')² - (ΣY')²])`));
         p.push(this.createParagraph(`r = (${stepsPot.n} * ${stepsPot.sumXY.toFixed(4)} - ${stepsPot.sumX.toFixed(4)} * ${stepsPot.sumY.toFixed(4)}) / √([${stepsPot.n} * ${stepsPot.sumX2.toFixed(4)} - (${stepsPot.sumX.toFixed(4)})²][${stepsPot.n} * ${stepsPot.sumY2.toFixed(4)} - (${stepsPot.sumY.toFixed(4)})²]) = ${pearsonP.r.toFixed(4)}`));
+        
         p.push(this.createParagraph(`R² = r² = (${pearsonP.r.toFixed(4)})² = ${pearsonP.r2.toFixed(4)}`));
-        p.push(this.createParagraph(`MSE = SSres / n = ${metricsP.ssRes.toFixed(4)} / ${metricsP.n} = ${metricsP.mse.toFixed(4)}`));
       }
     }
 

@@ -6,7 +6,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { AppStateService } from '../../services/app-state.service';
 import { StatisticsService } from '../../services/statistics.service';
 import { RegressionType } from '../../models/regression.models';
-import {MatIconModule} from '@angular/material/icon';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-math-procedure',
@@ -74,38 +74,26 @@ import {MatIconModule} from '@angular/material/icon';
 
                 <mat-expansion-panel class="custom-panel">
                   <mat-expansion-panel-header>
-                    <mat-panel-title><mat-icon>query_stats</mat-icon> Cálculo de Errores (R, R², MSE)</mat-panel-title>
+                    <mat-panel-title><mat-icon>query_stats</mat-icon> Cálculo de Errores (Sxy, r, R²)</mat-panel-title>
                   </mat-expansion-panel-header>
                   <div class="formulas">
-                    @if (metricsLinear()) {
+                    @if (pearsonLinear() && detailsLinear()) {
                       <div class="formula-block">
-                        <p class="step-title">1. Suma de cuadrados de los residuos (SSres):</p>
-                        <p class="formula-text">SSres = Σ(y - ŷ)²</p>
-                        <p class="substitution">SSres = {{ metricsLinear()?.ssRes | number:'1.0-4' }}</p>
+                        <p class="step-title">1. Error Estándar de la Estimación (Sxy):</p>
+                        <p class="formula-text">Sxy = √[(ΣY² - aΣY - bΣXY) / (n - 2)]</p>
+                        <p class="substitution">Sxy = √[({{ stepsLinear().sumY2 | number:'1.0-4' }} - ({{ detailsLinear()?.intercept | number:'1.0-4' }}) * {{ stepsLinear().sumY | number:'1.0-4' }} - ({{ detailsLinear()?.b | number:'1.0-4' }}) * {{ stepsLinear().sumXY | number:'1.0-4' }}) / ({{ stepsLinear().n }} - 2)] = {{ getSyx(stepsLinear(), detailsLinear()) | number:'1.0-4' }}</p>
                       </div>
 
                       <div class="formula-block">
-                        <p class="step-title">2. Suma total de cuadrados (SStot):</p>
-                        <p class="formula-text">SStot = Σ(y - Ȳ)²</p>
-                        <p class="substitution">SStot = {{ metricsLinear()?.ssTot | number:'1.0-4' }}</p>
+                        <p class="step-title">2. Coeficiente de Correlación de Pearson (r):</p>
+                        <p class="formula-text">r = (nΣXY - ΣXΣY) / √([nΣX² - (ΣX)²][nΣY² - (ΣY)²])</p>
+                        <p class="substitution">r = ({{ stepsLinear().n }} * {{ stepsLinear().sumXY | number:'1.0-4' }} - {{ stepsLinear().sumX | number:'1.0-4' }} * {{ stepsLinear().sumY | number:'1.0-4' }}) / √([{{ stepsLinear().n }} * {{ stepsLinear().sumX2 | number:'1.0-4' }} - ({{ stepsLinear().sumX | number:'1.0-4' }})²][{{ stepsLinear().n }} * {{ stepsLinear().sumY2 | number:'1.0-4' }} - ({{ stepsLinear().sumY | number:'1.0-4' }})²]) = {{ pearsonLinear().r | number:'1.0-4' }}</p>
                       </div>
 
                       <div class="formula-block">
                         <p class="step-title">3. Coeficiente de Determinación (R²):</p>
-                        <p class="formula-text">R² = 1 - (SSres / SStot)</p>
-                        <p class="substitution">R² = 1 - ({{ metricsLinear()?.ssRes | number:'1.0-4' }} / {{ metricsLinear()?.ssTot | number:'1.0-4' }}) = {{ metricsLinear()?.r2 | number:'1.0-4' }}</p>
-                      </div>
-
-                      <div class="formula-block">
-                        <p class="step-title">4. Coeficiente de Correlación (R):</p>
-                        <p class="formula-text">R = √R²</p>
-                        <p class="substitution">R = √{{ metricsLinear()?.r2 | number:'1.0-4' }} = {{ metricsLinear()?.r | number:'1.0-4' }}</p>
-                      </div>
-
-                      <div class="formula-block">
-                        <p class="step-title">5. Error Cuadrático Medio (MSE):</p>
-                        <p class="formula-text">MSE = SSres / n</p>
-                        <p class="substitution">MSE = {{ metricsLinear()?.ssRes | number:'1.0-4' }} / {{ metricsLinear()?.n }} = {{ metricsLinear()?.mse | number:'1.0-4' }}</p>
+                        <p class="formula-text">R² = r²</p>
+                        <p class="substitution">R² = ({{ pearsonLinear().r | number:'1.0-4' }})² = {{ pearsonLinear().r2 | number:'1.0-4' }}</p>
                       </div>
                     } @else {
                       <p class="error-msg"><mat-icon>error_outline</mat-icon> Cálculos de error no disponibles.</p>
@@ -175,38 +163,26 @@ import {MatIconModule} from '@angular/material/icon';
 
                 <mat-expansion-panel class="custom-panel">
                   <mat-expansion-panel-header>
-                    <mat-panel-title><mat-icon>query_stats</mat-icon> Cálculo de Errores (R, R², MSE)</mat-panel-title>
+                    <mat-panel-title><mat-icon>query_stats</mat-icon> Cálculo de Errores (Sxy, r, R²)</mat-panel-title>
                   </mat-expansion-panel-header>
                   <div class="formulas">
-                    @if (metricsExp()) {
+                    @if (pearsonExp() && detailsExp()) {
                       <div class="formula-block">
-                        <p class="step-title">1. Suma de cuadrados de los residuos (SSres):</p>
-                        <p class="formula-text">SSres = Σ(y - ŷ)²</p>
-                        <p class="substitution">SSres = {{ metricsExp()?.ssRes | number:'1.0-4' }}</p>
+                        <p class="step-title">1. Error Estándar de la Estimación (Sxy):</p>
+                        <p class="formula-text">Sxy = √[(Σ(Y')² - log(a)ΣY' - bΣX'Y') / (n - 2)]</p>
+                        <p class="substitution">Sxy = √[({{ stepsExp().sumY2 | number:'1.0-4' }} - ({{ detailsExp()?.intercept | number:'1.0-4' }}) * {{ stepsExp().sumY | number:'1.0-4' }} - ({{ detailsExp()?.b | number:'1.0-4' }}) * {{ stepsExp().sumXY | number:'1.0-4' }}) / ({{ stepsExp().n }} - 2)] = {{ getSyx(stepsExp(), detailsExp()) | number:'1.0-4' }}</p>
                       </div>
 
                       <div class="formula-block">
-                        <p class="step-title">2. Suma total de cuadrados (SStot):</p>
-                        <p class="formula-text">SStot = Σ(y - Ȳ)²</p>
-                        <p class="substitution">SStot = {{ metricsExp()?.ssTot | number:'1.0-4' }}</p>
+                        <p class="step-title">2. Coeficiente de Correlación de Pearson (r):</p>
+                        <p class="formula-text">r = (nΣX'Y' - ΣX'ΣY') / √([nΣ(X')² - (ΣX')²][nΣ(Y')² - (ΣY')²])</p>
+                        <p class="substitution">r = ({{ stepsExp().n }} * {{ stepsExp().sumXY | number:'1.0-4' }} - {{ stepsExp().sumX | number:'1.0-4' }} * {{ stepsExp().sumY | number:'1.0-4' }}) / √([{{ stepsExp().n }} * {{ stepsExp().sumX2 | number:'1.0-4' }} - ({{ stepsExp().sumX | number:'1.0-4' }})²][{{ stepsExp().n }} * {{ stepsExp().sumY2 | number:'1.0-4' }} - ({{ stepsExp().sumY | number:'1.0-4' }})²]) = {{ pearsonExp().r | number:'1.0-4' }}</p>
                       </div>
 
                       <div class="formula-block">
                         <p class="step-title">3. Coeficiente de Determinación (R²):</p>
-                        <p class="formula-text">R² = 1 - (SSres / SStot)</p>
-                        <p class="substitution">R² = 1 - ({{ metricsExp()?.ssRes | number:'1.0-4' }} / {{ metricsExp()?.ssTot | number:'1.0-4' }}) = {{ metricsExp()?.r2 | number:'1.0-4' }}</p>
-                      </div>
-
-                      <div class="formula-block">
-                        <p class="step-title">4. Coeficiente de Correlación (R):</p>
-                        <p class="formula-text">R = √R²</p>
-                        <p class="substitution">R = √{{ metricsExp()?.r2 | number:'1.0-4' }} = {{ metricsExp()?.r | number:'1.0-4' }}</p>
-                      </div>
-
-                      <div class="formula-block">
-                        <p class="step-title">5. Error Cuadrático Medio (MSE):</p>
-                        <p class="formula-text">MSE = SSres / n</p>
-                        <p class="substitution">MSE = {{ metricsExp()?.ssRes | number:'1.0-4' }} / {{ metricsExp()?.n }} = {{ metricsExp()?.mse | number:'1.0-4' }}</p>
+                        <p class="formula-text">R² = r²</p>
+                        <p class="substitution">R² = ({{ pearsonExp().r | number:'1.0-4' }})² = {{ pearsonExp().r2 | number:'1.0-4' }}</p>
                       </div>
                     } @else {
                       <p class="error-msg"><mat-icon>error_outline</mat-icon> Cálculos de error no disponibles.</p>
@@ -276,26 +252,26 @@ import {MatIconModule} from '@angular/material/icon';
 
                 <mat-expansion-panel class="custom-panel">
                   <mat-expansion-panel-header>
-                    <mat-panel-title><mat-icon>query_stats</mat-icon> Cálculo de Errores (Pearson r, R², MSE)</mat-panel-title>
+                    <mat-panel-title><mat-icon>query_stats</mat-icon> Cálculo de Errores (Sxy, r, R²)</mat-panel-title>
                   </mat-expansion-panel-header>
                   <div class="formulas">
-                    @if (pearsonPot() && metricsPot()) {
+                    @if (pearsonPot() && detailsPot()) {
                       <div class="formula-block">
-                        <p class="step-title">1. Coeficiente de Correlación de Pearson (r):</p>
+                        <p class="step-title">1. Error Estándar de la Estimación (Sxy):</p>
+                        <p class="formula-text">Sxy = √[(Σ(Y')² - log(a)ΣY' - bΣX'Y') / (n - 2)]</p>
+                        <p class="substitution">Sxy = √[({{ stepsPot().sumY2 | number:'1.0-4' }} - ({{ detailsPot()?.intercept | number:'1.0-4' }}) * {{ stepsPot().sumY | number:'1.0-4' }} - ({{ detailsPot()?.b | number:'1.0-4' }}) * {{ stepsPot().sumXY | number:'1.0-4' }}) / ({{ stepsPot().n }} - 2)] = {{ getSyx(stepsPot(), detailsPot()) | number:'1.0-4' }}</p>
+                      </div>
+
+                      <div class="formula-block">
+                        <p class="step-title">2. Coeficiente de Correlación de Pearson (r):</p>
                         <p class="formula-text">r = (nΣX'Y' - ΣX'ΣY') / √([nΣ(X')² - (ΣX')²][nΣ(Y')² - (ΣY')²])</p>
-                        <p class="substitution">r = ({{ stepsPot().n }} * {{ stepsPot().sumXY | number:'1.0-4' }} - {{ stepsPot().sumX | number:'1.0-4' }} * {{ stepsPot().sumY | number:'1.0-4' }}) / √([{{ stepsPot().n }} * {{ stepsPot().sumX2 | number:'1.0-4' }} - ({{ stepsPot().sumX | number:'1.0-4' }})²][{{ stepsPot().n }} * {{ stepsPot().sumY2 | number:'1.0-4' }} - ({{ stepsPot().sumY | number:'1.0-4' }})²]) = {{ pearsonPot()?.r | number:'1.0-4' }}</p>
+                        <p class="substitution">r = ({{ stepsPot().n }} * {{ stepsPot().sumXY | number:'1.0-4' }} - {{ stepsPot().sumX | number:'1.0-4' }} * {{ stepsPot().sumY | number:'1.0-4' }}) / √([{{ stepsPot().n }} * {{ stepsPot().sumX2 | number:'1.0-4' }} - ({{ stepsPot().sumX | number:'1.0-4' }})²][{{ stepsPot().n }} * {{ stepsPot().sumY2 | number:'1.0-4' }} - ({{ stepsPot().sumY | number:'1.0-4' }})²]) = {{ pearsonPot().r | number:'1.0-4' }}</p>
                       </div>
 
                       <div class="formula-block">
-                        <p class="step-title">2. Coeficiente de Determinación (R²):</p>
+                        <p class="step-title">3. Coeficiente de Determinación (R²):</p>
                         <p class="formula-text">R² = r²</p>
-                        <p class="substitution">R² = ({{ pearsonPot()?.r | number:'1.0-4' }})² = {{ pearsonPot()?.r2 | number:'1.0-4' }}</p>
-                      </div>
-
-                      <div class="formula-block">
-                        <p class="step-title">3. Error Cuadrático Medio (MSE):</p>
-                        <p class="formula-text">MSE = SSres / n</p>
-                        <p class="substitution">MSE = {{ metricsPot()?.ssRes | number:'1.0-4' }} / {{ metricsPot()?.n }} = {{ metricsPot()?.mse | number:'1.0-4' }}</p>
+                        <p class="substitution">R² = ({{ pearsonPot().r | number:'1.0-4' }})² = {{ pearsonPot().r2 | number:'1.0-4' }}</p>
                       </div>
                     } @else {
                       <p class="error-msg"><mat-icon>error_outline</mat-icon> Cálculos de error no disponibles.</p>
@@ -349,9 +325,10 @@ import {MatIconModule} from '@angular/material/icon';
 export class MathProcedureComponent {
   state = inject(AppStateService);
   stats = inject(StatisticsService);
+  math = Math;
 
   stepsLinear = computed(() => this.stats.getIntermediateSteps(this.state.dataPoints()));
-  
+
   stepsExp = computed(() => {
     const data = this.state.dataPoints()
       .map(p => ({ x: p.x, y: p.y > 0 ? Math.log10(p.y) : 0 })); // log
@@ -380,13 +357,14 @@ export class MathProcedureComponent {
 
     const b = (n * sXY - sX * sY) / denominator; // Slope (b)
     const intercept = meanY - b * meanX; // Intercept (a or lnA)
-    
+
     const a = isLogA ? Math.pow(10, intercept) : intercept;
 
     if (isLogA) {
       return {
         b,
         a,
+        intercept,
         bStr: `b = (${n} * ${sXY.toFixed(4)} - ${sX.toFixed(4)} * ${sY.toFixed(4)}) / (${n} * ${sX2.toFixed(4)} - (${sX.toFixed(4)})²) = ${b.toFixed(4)}`,
         logAStr: `log(a) = ${meanY.toFixed(4)} - (${b.toFixed(4)}) * ${meanX.toFixed(4)} = ${intercept.toFixed(4)}`,
         aStr: `a = 10^(${intercept.toFixed(4)}) = ${a.toFixed(4)}`,
@@ -395,32 +373,24 @@ export class MathProcedureComponent {
       return {
         b,
         a,
+        intercept,
         bStr: `b = (${n} * ${sXY.toFixed(4)} - ${sX.toFixed(4)} * ${sY.toFixed(4)}) / (${n} * ${sX2.toFixed(4)} - (${sX.toFixed(4)})²) = ${b.toFixed(4)}`,
         aStr: `a = ${meanY.toFixed(4)} - (${b.toFixed(4)}) * ${meanX.toFixed(4)} = ${intercept.toFixed(4)}`,
       };
     }
   }
 
+  getSyx(steps: any, details: any): number {
+    if (!steps || !details || steps.n <= 2) return 0;
+    const numerator = steps.sumY2 - details.intercept * steps.sumY - details.b * steps.sumXY;
+    return Math.sqrt(Math.max(0, numerator / (steps.n - 2)));
+  }
+
   detailsLinear = computed(() => this.getDetails(this.stepsLinear(), false));
   detailsExp = computed(() => this.getDetails(this.stepsExp(), true));
   detailsPot = computed(() => this.getDetails(this.stepsPot(), true));
 
-  metricsLinear = computed(() => {
-    const res = this.state.results().find(r => r.type === RegressionType.LINEAR);
-    return res?.isValid ? this.stats.getMetricsSteps(this.state.dataPoints(), res.predictions) : null;
-  });
-
-  metricsExp = computed(() => {
-    const res = this.state.results().find(r => r.type === RegressionType.EXPONENTIAL);
-    return res?.isValid ? this.stats.getMetricsSteps(this.state.dataPoints(), res.predictions) : null;
-  });
-
-  metricsPot = computed(() => {
-    const res = this.state.results().find(r => r.type === RegressionType.POTENTIAL);
-    return res?.isValid ? this.stats.getMetricsSteps(this.state.dataPoints(), res.predictions) : null;
-  });
-
-  pearsonPot = computed(() => {
-    return this.stats.calculatePearson(this.stepsPot());
-  });
+  pearsonLinear = computed(() => this.stats.calculatePearson(this.stepsLinear()));
+  pearsonExp = computed(() => this.stats.calculatePearson(this.stepsExp()));
+  pearsonPot = computed(() => this.stats.calculatePearson(this.stepsPot()));
 }
