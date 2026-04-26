@@ -1,59 +1,37 @@
-# AnalisisDeRegresiones
+# Aplicación de Análisis de Regresiones
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.7.
+Esta aplicación permite realizar análisis de regresión (Lineal, Exponencial y Potencial) sobre conjuntos de datos bidimensionales (X, Y).
 
-## Development server
+## Características
 
-To start a local development server, run:
+- **Ingreso de Datos**: Manual o vía archivos CSV.
+- **Modelos Matemáticos**:
+  - Regresión Lineal: $y = mx + b$
+  - Regresión Exponencial: $y = a e^{bx}$
+  - Regresión Potencial: $y = a x^b$
+- **Métricas de Rendimiento**: Cálculo de $R^2$ (Coeficiente de determinación) y MSE (Error Cuadrático Medio).
+- **Visualización**: Gráficas interactivas con Chart.js.
+- **Recomendación Inteligente**: El sistema sugiere el mejor modelo basado en el ajuste estadístico.
 
-```bash
-ng serve
-```
+## Requisitos
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- Node.js (v18 o superior)
+- Angular CLI
 
-## Code scaffolding
+## Ejecución
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+1. Instala las dependencias:
+   ```bash
+   npm install
+   ```
 
-```bash
-ng generate component component-name
-```
+2. Inicia el servidor de desarrollo:
+   ```bash
+   npm start
+   ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+3. Abre tu navegador en `http://localhost:4200`
 
-```bash
-ng generate --help
-```
+## Datos de Prueba
 
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+En la carpeta `data/` encontrarás archivos CSV de ejemplo para probar los diferentes modelos.
