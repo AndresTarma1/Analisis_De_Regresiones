@@ -44,29 +44,29 @@ export class RegressionService {
     };
   }
 
-  // 🟢 REGRESIÓN EXPONENCIAL (base 10)
+  // 🟢 REGRESIÓN EXPONENCIAL (Logaritmo Natural)
   calculateExponential(data: DataPoint[]): RegressionResult {
-    // y = a * 10^(bx)
-    // log(y) = log(a) + b x
+    // y = a * e^(bx)
+    // ln(y) = ln(a) + b x
 
     const logData = data.map((p) => ({
       x: p.x,
-      y: p.y > 0 ? Math.log10(p.y) : 0,
+      y: p.y > 0 ? Math.log(p.y) : 0,
     }));
 
     const linearResult = this.calculateLinear(logData);
 
     const b = linearResult.coefficients['b'];
-    const a = Math.pow(10, linearResult.coefficients['a']); // base 10
+    const a = Math.exp(linearResult.coefficients['a']); // ln(a) -> a = e^(intercept)
 
     const predictions = data.map((p) => ({
       x: p.x,
-      y: a * Math.pow(10, b * p.x),
+      y: a * Math.exp(b * p.x),
     }));
 
     return {
       type: RegressionType.EXPONENTIAL,
-      equation: `y = ${a.toFixed(4)} * 10^(${b.toFixed(4)}x)`,
+      equation: `y = ${a.toFixed(4)} * e^(${b.toFixed(4)}x)`,
       r2: linearResult.r2,
       mse: this.stats.calculateMSE(data, predictions),
       coefficients: { a, b },

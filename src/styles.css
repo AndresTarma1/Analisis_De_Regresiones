@@ -1,22 +1,177 @@
 /* Angular Material Theme */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @import "@angular/material/prebuilt-themes/indigo-pink.css";
 
-/* Global Styles */
-html, body { height: 100%; margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+/* ================================================
+   CSS DESIGN SYSTEM - Análisis de Regresiones
+   ================================================ */
 
-body { background-color: #fafafa; }
+:root {
+  --primary: #4f46e5;
+  --primary-light: #818cf8;
+  --primary-dark: #3730a3;
+  --primary-surface: #eef2ff;
+  
+  --accent: #06b6d4;
+  --accent-light: #67e8f9;
+  --accent-surface: #ecfeff;
 
-/* Custom Scrollbar for tables */
-.table-container::-webkit-scrollbar {
-  width: 8px;
+  --success: #10b981;
+  --success-surface: #d1fae5;
+  --warn: #f59e0b;
+  --warn-surface: #fef3c7;
+  --danger: #ef4444;
+  --danger-surface: #fee2e2;
+
+  --gray-50:  #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --border: #e5e7eb;
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+  --shadow-md: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+  --shadow-lg: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
 }
-.table-container::-webkit-scrollbar-track {
-  background: #f1f1f1;
+
+/* ================================================
+   RESET & BASE
+   ================================================ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: 'Inter', 'Roboto', 'Helvetica Neue', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--gray-800);
+  background: var(--gray-50);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
-.table-container::-webkit-scrollbar-thumb {
-  background: #ccc;
-  border-radius: 4px;
+
+/* ================================================
+   ANGULAR MATERIAL OVERRIDES
+   ================================================ */
+
+/* Cards - premium look */
+.mat-mdc-card {
+  border-radius: var(--radius) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-sm) !important;
+  transition: box-shadow 0.2s ease !important;
 }
-.table-container::-webkit-scrollbar-thumb:hover {
-  background: #888;
+
+.mat-mdc-card:hover {
+  box-shadow: var(--shadow) !important;
 }
+
+.mat-mdc-card-header {
+  padding: 20px 24px 0 !important;
+}
+
+.mat-mdc-card-content {
+  padding: 16px 24px 20px !important;
+}
+
+.mat-mdc-card-actions {
+  padding: 8px 16px 16px !important;
+}
+
+/* Tab group */
+.mat-mdc-tab-group {
+  border-radius: var(--radius) !important;
+  overflow: hidden !important;
+}
+
+.mat-mdc-tab-header {
+  background: var(--surface) !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+
+.mat-mdc-tab-body-wrapper {
+  background: var(--surface-2) !important;
+}
+
+/* Toolbar */
+.mat-toolbar {
+  font-family: 'Inter', sans-serif !important;
+}
+
+/* Form fields */
+.mat-mdc-form-field-subscript-wrapper {
+  display: none;
+}
+
+/* Buttons */
+.mat-mdc-raised-button, .mat-mdc-flat-button {
+  border-radius: var(--radius-sm) !important;
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em !important;
+}
+
+/* Table */
+.mat-mdc-table {
+  border-radius: var(--radius-sm) !important;
+  overflow: hidden !important;
+  border: 1px solid var(--border) !important;
+}
+
+th.mat-mdc-header-cell {
+  background: var(--gray-50) !important;
+  font-weight: 600 !important;
+  color: var(--gray-600) !important;
+  font-size: 0.75rem !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+
+td.mat-mdc-cell {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 0.85rem !important;
+  color: var(--gray-700) !important;
+  border-bottom: 1px solid var(--gray-100) !important;
+}
+
+tr.mat-mdc-row:hover td {
+  background: var(--primary-surface) !important;
+}
+
+/* Expansion panels */
+.mat-expansion-panel {
+  border-radius: var(--radius-sm) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: none !important;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--gray-100); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gray-400); }
+
+/* ================================================
+   UTILITY CLASSES (Tailwind supplement)
+   ================================================ */
+
+.text-mono { font-family: 'JetBrains Mono', monospace; }
+.surface-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
